@@ -32,7 +32,7 @@ cd C:\path\to\PowerShell-Scripts\SQLLabBuilder
 .\StartLabBuild.ps1 -SQLVersion 2025 -ContainedAG
 ```
 
-The build takes **30–45 minutes** depending on hardware. A summary report with all credentials and connection strings is saved to `<drive>:\SQLLabBuilder\logs\lab-summary.txt` when complete.
+The build takes **30–45 minutes** depending on hardware. A summary report with connection strings and the names of the environment variables holding the passwords is saved to `<drive>:\SQLLabBuilder\logs\lab-summary.txt` when complete.
 
 ---
 
@@ -206,7 +206,7 @@ Each step is a standalone script in `steps\`. Completed steps write a checkpoint
 | 12 | `12EnableAGFeature.ps1` | Enables Always On HADR, starts SQL Server Agent on both nodes |
 | 13 | `13ConfigureAG.ps1` | HADR endpoints, creates AG + listener, joins secondary, creates `labadmin` login |
 | 14 | `14ConfigureHostAccess.ps1` | Hosts file, firewall rule, host DNS, connectivity tests |
-| 15 | `15SummaryReport.ps1` | Writes `lab-summary.txt` with all IPs, credentials, and connection strings |
+| 15 | `15SummaryReport.ps1` | Writes `lab-summary.txt` and `lab-credentials.txt` with IPs, connection strings, and password environment variable names |
 
 ---
 
@@ -297,4 +297,4 @@ The primary build steps (04–13) and `AddCluster.ps1` call the same functions i
 
 ## Disclaimer
 
-> **USE AT YOUR OWN RISK.** This software is provided "as is" without warranty of any kind. The author(s) are not liable for any damages arising from its use, including data loss, system instability, network disruption, or corruption of host or guest operating systems. This script makes significant host-level changes: Hyper-V VMs and virtual switches, NAT configuration, IP address assignment, hosts file modification, firewall rule changes, and DNS changes. These changes persist after the build completes. Passwords are read from environment variables (`LAB_DOMAIN_ADMIN_PASSWORD`, `LAB_SQL_SERVICE_PASSWORD`, `LAB_SQL_SA_PASSWORD`, `LAB_SQL_LABADMIN_PASSWORD`) and are not stored in `config.ps1`. The summary report still writes them to the log folder. By using this software you accept these terms.
+> **USE AT YOUR OWN RISK.** This software is provided "as is" without warranty of any kind. The author(s) are not liable for any damages arising from its use, including data loss, system instability, network disruption, or corruption of host or guest operating systems. This script makes significant host-level changes: Hyper-V VMs and virtual switches, NAT configuration, IP address assignment, hosts file modification, firewall rule changes, and DNS changes. These changes persist after the build completes. Passwords are read from environment variables (`LAB_DOMAIN_ADMIN_PASSWORD`, `LAB_SQL_SERVICE_PASSWORD`, `LAB_SQL_SA_PASSWORD`, `LAB_SQL_LABADMIN_PASSWORD`) and are not stored in `config.ps1`. The summary and credential files in the log folder list the names of these environment variables, not the passwords. By using this software you accept these terms.

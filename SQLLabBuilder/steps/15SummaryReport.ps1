@@ -32,17 +32,17 @@ VIRTUAL MACHINES
   $SQL2ComputerName  $SQL2StaticIP   SQL Secondary Replica
 
 CREDENTIALS
-  Windows Admin:       Administrator / $AdminPassword
-  Domain Admin:        $NetBIOSName\Administrator / $AdminPassword
-  SQL Service Acct:    $SQLSvcAccount / $SQLServiceAccountPassword
-  SQL SA Login:        sa / $SAPassword
-  SQL Lab Login:       labadmin / $LabAdminPassword
+  Windows Admin:       Administrator / password stored in env var LAB_DOMAIN_ADMIN_PASSWORD
+  Domain Admin:        $NetBIOSName\Administrator / password stored in env var LAB_DOMAIN_ADMIN_PASSWORD
+  SQL Service Acct:    $SQLSvcAccount / password stored in env var LAB_SQL_SERVICE_PASSWORD
+  SQL SA Login:        sa / password stored in env var LAB_SQL_SA_PASSWORD
+  SQL Lab Login:       labadmin / password stored in env var LAB_SQL_LABADMIN_PASSWORD
 
 CONNECTING FROM YOUR HOST MACHINE
   SQL Auth (works everywhere — listener and both nodes):
     Server:    $ListenerName,1433  (or $SQL1ComputerName / $SQL2ComputerName for direct)
     Login:     labadmin
-    Password:  $LabAdminPassword
+    Password:  stored in env var LAB_SQL_LABADMIN_PASSWORD
 
   Windows Auth to individual nodes (NTLM via virtual switch):
     Connect directly to $SQL1ComputerName or $SQL2ComputerName.
@@ -55,7 +55,7 @@ CONNECTING FROM YOUR HOST MACHINE
 
   Read-intent secondary routing (SQL auth):
     Server: $ListenerName,1433  ApplicationIntent=ReadOnly
-    Login:  labadmin   Password: $LabAdminPassword
+    Login:  labadmin   Password: stored in env var LAB_SQL_LABADMIN_PASSWORD
 
   No databases are pre-added to the AG — add your own via the primary replica.
 
@@ -87,17 +87,17 @@ $summary | Set-Content -Path $summaryFile -Encoding UTF8 -ErrorAction SilentlyCo
 Write-Log "Summary saved to: $summaryFile" SUCCESS
 #endregion
 
-#region Also write passwords to a separate credential file for safe-keeping
+#region Also write password locations to a separate credential file
 $credFile = Join-Path $LogPath "lab-credentials.txt"
 $credContent = @"
 SQLLabBuilder — Lab Credentials
 Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 ========================================
-Windows Admin:         Administrator / $AdminPassword
-Domain Admin:          $NetBIOSName\Administrator / $AdminPassword
-SQL Service Account:   $SQLSvcAccount / $SQLServiceAccountPassword
-SQL SA:                sa / $SAPassword
-SQL labadmin login:    labadmin / $LabAdminPassword
+Windows Admin:         Administrator / password stored in env var LAB_DOMAIN_ADMIN_PASSWORD
+Domain Admin:          $NetBIOSName\Administrator / password stored in env var LAB_DOMAIN_ADMIN_PASSWORD
+SQL Service Account:   $SQLSvcAccount / password stored in env var LAB_SQL_SERVICE_PASSWORD
+SQL SA:                sa / password stored in env var LAB_SQL_SA_PASSWORD
+SQL labadmin login:    labadmin / password stored in env var LAB_SQL_LABADMIN_PASSWORD
 ========================================
 KEEP THIS FILE SECURE — DELETE WHEN LAB IS TORN DOWN
 "@

@@ -412,7 +412,7 @@ VIRTUAL MACHINES (new)
 CONNECTING FROM YOUR HOST MACHINE (SQL Auth)
   Server:   $($Ctx.ListenerName),$ListenerPort  (or $($Ctx.Node1Computer) / $($Ctx.Node2Computer) direct)
   Login:    $LabAdminUser
-  Password: $LabAdminPassword
+  Password: stored in env var LAB_SQL_LABADMIN_PASSWORD
 
   Read-intent secondary routing:
     Server: $($Ctx.ListenerName),$ListenerPort  ApplicationIntent=ReadOnly

@@ -86,8 +86,8 @@ $SQL2025BootstrapperUrl = "https://go.microsoft.com/fwlink/?linkid=2344711&clcid
 #endregion
 
 #region Passwords - read from environment variables; never stored in this file
-# Each lab password comes from an environment variable (for example a Grok Bot vault
-# environment secret, or a User-scope variable on this laptop). Nothing is written to disk.
+# Each lab password comes from an environment variable. Set these as User environment
+# variables on this laptop before running. Nothing is written to disk.
 # Process scope wins, then User, then Machine.
 # The four values are separate so they can differ later. TeardownLab.ps1 does not use
 # passwords, so it still loads this file when they are not set; every other caller stops
@@ -118,7 +118,7 @@ if ($labSecretCaller -ne 'TeardownLab.ps1') {
         if ([string]::IsNullOrEmpty($pair.Value)) { $missingLabSecrets += $pair.Name }
     }
     if ($missingLabSecrets.Count -gt 0) {
-        throw ("Missing required lab secret environment variable(s): " + ($missingLabSecrets -join ', ') + ". Set them (vault environment secret or User environment variable) before running the lab scripts.")
+        throw ("Missing required lab secret environment variable(s): " + ($missingLabSecrets -join ', ') + ". Set them (User environment variable or current session) before running the lab scripts.")
     }
 }
 Remove-Variable -Name labSecretCaller -ErrorAction SilentlyContinue
