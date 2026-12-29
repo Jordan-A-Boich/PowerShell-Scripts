@@ -123,8 +123,19 @@ New-TestDb -Name 'AGT_Clash'
 New-TestDb -Name 'AGT_Multi' -Files "ON PRIMARY (NAME = AGT_Multi, FILENAME = '$drive\AGTSrcA\AGT_Multi.mdf', SIZE = 16MB), (NAME = AGT_Multi_2, FILENAME = '$drive\AGTSrcA\AGT_Multi_2.ndf', SIZE = 16MB), (NAME = AGT_Multi_3, FILENAME = '$drive\AGTSrcB\AGT_Multi_3.ndf', SIZE = 16MB), (NAME = AGT_Multi_4, FILENAME = '$data\AGT_Multi_4.ndf', SIZE = 16MB) LOG ON (NAME = AGT_Multi_log, FILENAME = '$drive\AGTSrcB\AGT_Multi_log.ldf', SIZE = 8MB)"
 
 #region The login a contained AG has to carry
+# The agt_app login password comes from the LAB_AG_AGTAPP_PASSWORD environment variable
+# (Process, then User, then Machine scope), never from this file.
+$agtAppPassword = $null
+foreach ($scope in 'Process', 'User', 'Machine') {
+    $v = [Environment]::GetEnvironmentVariable('LAB_AG_AGTAPP_PASSWORD', $scope)
+    if (-not [string]::IsNullOrEmpty($v)) { $agtAppPassword = $v; break }
+}
+if ([string]::IsNullOrEmpty($agtAppPassword)) {
+    throw 'Missing required environment variable LAB_AG_AGTAPP_PASSWORD (password for the agt_app SQL login). Set it before running Reset-AgLab.ps1.'
+}
+$agtAppPasswordSql = $agtAppPassword.Replace("'", "''")
 foreach ($i in $all) {
-    Q $i "IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'agt_app') CREATE LOGIN [agt_app] WITH PASSWORD = N'***REMOVED***', CHECK_POLICY = OFF, SID = 0x8C9C1D5A2B7E4F31A6D0C3B2E1F09A7D;" | Out-Null
+    Q $i "IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'agt_app') CREATE LOGIN [agt_app] WITH PASSWORD = N'$agtAppPasswordSql', CHECK_POLICY = OFF, SID = 0x8C9C1D5A2B7E4F31A6D0C3B2E1F09A7D;" | Out-Null
 }
 Q $Primary "CREATE USER [agt_app] FOR LOGIN [agt_app]; ALTER ROLE db_owner ADD MEMBER [agt_app];" 'AGT_App' | Out-Null
 #endregion

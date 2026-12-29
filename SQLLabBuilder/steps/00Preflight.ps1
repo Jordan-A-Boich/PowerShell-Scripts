@@ -7,7 +7,7 @@ IDEMPOTENCY CHECKS:
     - Elevation: re-checked every run (cannot be skipped).
     - Hyper-V features: re-checked every run.
     - SqlServer module: installed if absent; no-op if present.
-    - Passwords: generated and written to config.ps1 only if blank.
+    - Passwords: read from environment variables by config.ps1; checked, never written.
     - Checkpoint: written after all checks pass. If checkpoint exists, only
       password/module checks are re-run (they are fast and safe to repeat).
 #>
@@ -168,53 +168,29 @@ if (-not $step03Done) {
 }
 #endregion
 
-#region 4. Password generation — write to config.ps1 if fields are blank
+#region 4. Password check - passwords come from environment variables via config.ps1
 Write-Log "Checking password configuration..." INFO
 
-# Simple, generic lab password used for all accounts when a field is blank.
-# Still satisfies Windows/AD/SQL complexity (upper + lower + digit + symbol) so
-# DC promotion and SQL install don't fail. This is a throwaway lab — not secret.
-$DefaultLabPassword = "***REMOVED***"
-
-function New-LabPassword {
-    return $DefaultLabPassword
-}
-
-$configContent = Get-Content -Path $configPath -Raw -ErrorAction Stop
-
-$needsWrite = $false
-$passwords  = @{}
-
-foreach ($varName in @('AdminPassword','SQLServiceAccountPassword','SAPassword','LabAdminPassword')) {
-    if ($configContent -match "\`$$varName\s*=\s*`"(.+?)`"") {
-        $existing = $Matches[1]
-        $passwords[$varName] = $existing
-        Write-Log "$varName already set — preserving." INFO
+# config.ps1 reads these from the environment and stops if any is missing (unless this is
+# teardown). Nothing is generated or written to config.ps1 any more.
+$missingLabSecrets = @()
+foreach ($pair in @(
+    @{ Name = 'LAB_DOMAIN_ADMIN_PASSWORD'; Var = 'AdminPassword' },
+    @{ Name = 'LAB_SQL_SERVICE_PASSWORD';  Var = 'SQLServiceAccountPassword' },
+    @{ Name = 'LAB_SQL_SA_PASSWORD';       Var = 'SAPassword' },
+    @{ Name = 'LAB_SQL_LABADMIN_PASSWORD'; Var = 'LabAdminPassword' })) {
+    $value = Get-Variable -Name $pair.Var -ValueOnly -ErrorAction SilentlyContinue
+    if ([string]::IsNullOrEmpty($value)) {
+        $missingLabSecrets += $pair.Name
     } else {
-        # Field is blank
-        if ($varName -eq 'LabAdminPassword' -and $passwords['SAPassword']) {
-            $passwords[$varName] = $passwords['SAPassword']
-        } else {
-            $passwords[$varName] = New-LabPassword
-        }
-        $needsWrite = $true
-        Write-Log "Generated password for $varName." INFO
+        Write-Log "$($pair.Var) loaded from environment variable $($pair.Name)." INFO
     }
 }
-
-if ($needsWrite) {
-    Write-Log "Writing generated passwords to config.ps1..." INFO
-    foreach ($varName in $passwords.Keys) {
-        $escapedPwd = $passwords[$varName] -replace '`', '``' -replace '\$', '`$'
-        $configContent = $configContent -replace "(\`$$varName\s*=\s*`")(`")", "`${1}$($passwords[$varName])`""
-    }
-    Set-Content -Path $configPath -Value $configContent -Encoding UTF8 -ErrorAction Stop
-    Write-Log "Passwords written to config.ps1." SUCCESS
-    Write-Log "IMPORTANT: Keep config.ps1 safe — it contains your lab credentials." WARN
+if ($missingLabSecrets.Count -gt 0) {
+    Write-Log ("Missing required lab secret environment variable(s): " + ($missingLabSecrets -join ', ') + ". Set them before running the build.") ERROR
+    throw "Lab passwords are not available from the environment."
 }
-
-# Re-dot-source config so caller has the fresh values
-. $configPath
+Write-Log "All lab passwords are available from environment variables." SUCCESS
 #endregion
 
 #region 5. Checkpoint

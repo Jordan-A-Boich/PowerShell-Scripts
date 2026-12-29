@@ -147,12 +147,12 @@ Use **SQL Server Authentication** with the `labadmin` login from your host machi
 
 | Target | Server name | Login | Password |
 |--------|-------------|-------|----------|
-| Primary | `SQLLAB-SQL1,1433` | `labadmin` | `***REMOVED***` |
-| Secondary | `SQLLAB-SQL2,1433` | `labadmin` | `***REMOVED***` |
-| AG Listener | `SQLLabListener,1433` | `labadmin` | `***REMOVED***` |
-| AG Listener (read-only) | `SQLLabListener,1433` with `ApplicationIntent=ReadOnly` | `labadmin` | `***REMOVED***` |
+| Primary | `SQLLAB-SQL1,1433` | `labadmin` | `$env:LAB_SQL_LABADMIN_PASSWORD` |
+| Secondary | `SQLLAB-SQL2,1433` | `labadmin` | `$env:LAB_SQL_LABADMIN_PASSWORD` |
+| AG Listener | `SQLLabListener,1433` | `labadmin` | `$env:LAB_SQL_LABADMIN_PASSWORD` |
+| AG Listener (read-only) | `SQLLabListener,1433` with `ApplicationIntent=ReadOnly` | `labadmin` | `$env:LAB_SQL_LABADMIN_PASSWORD` |
 
-> This is a throwaway lab - the password is intentionally simple and safe to be public.
+> The labadmin password is read from the `LAB_SQL_LABADMIN_PASSWORD` environment variable; it is not stored in this repository.
 
 ---
 
@@ -242,7 +242,7 @@ All settings are in `config.ps1`. The most commonly changed values:
 |----------|---------|-------------|
 | `$LabSubnet` | `192.168.100.0` | Lab network (auto-adjusted if conflicting) |
 | `$DomainName` | `sqllab.local` | AD domain FQDN |
-| `$AdminPassword` | `***REMOVED***` | All accounts - auto-filled by preflight if blank |
+| `$AdminPassword` | from `$env:LAB_DOMAIN_ADMIN_PASSWORD` | Local/domain Administrator and DSRM password. The other lab passwords come from `LAB_SQL_SERVICE_PASSWORD`, `LAB_SQL_SA_PASSWORD` and `LAB_SQL_LABADMIN_PASSWORD` |
 | `$SQLSvcAccountName` | `sqlsvc` | Domain service account for SQL Server |
 | `$AGName` | `SQLLabAG` | Always On Availability Group name |
 | `$ListenerPort` | `1433` | AG Listener TCP port |
@@ -297,4 +297,4 @@ The primary build steps (04–13) and `AddCluster.ps1` call the same functions i
 
 ## Disclaimer
 
-> **USE AT YOUR OWN RISK.** This software is provided "as is" without warranty of any kind. The author(s) are not liable for any damages arising from its use, including data loss, system instability, network disruption, or corruption of host or guest operating systems. This script makes significant host-level changes: Hyper-V VMs and virtual switches, NAT configuration, IP address assignment, hosts file modification, firewall rule changes, and DNS changes. These changes persist after the build completes. Passwords are written in plaintext to `config.ps1` - do not commit it to source control after a build has run. By using this software you accept these terms.
+> **USE AT YOUR OWN RISK.** This software is provided "as is" without warranty of any kind. The author(s) are not liable for any damages arising from its use, including data loss, system instability, network disruption, or corruption of host or guest operating systems. This script makes significant host-level changes: Hyper-V VMs and virtual switches, NAT configuration, IP address assignment, hosts file modification, firewall rule changes, and DNS changes. These changes persist after the build completes. Passwords are read from environment variables (`LAB_DOMAIN_ADMIN_PASSWORD`, `LAB_SQL_SERVICE_PASSWORD`, `LAB_SQL_SA_PASSWORD`, `LAB_SQL_LABADMIN_PASSWORD`) and are not stored in `config.ps1`. The summary report still writes them to the log folder. By using this software you accept these terms.

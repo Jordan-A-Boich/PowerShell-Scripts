@@ -44,8 +44,8 @@ Then just answer the prompts:
 
 | Account         | Username        | Password     |
 |-----------------|-----------------|--------------|
-| Primary user    | `VMAdmin`       | `***REMOVED***` |
-| Built-in admin  | `Administrator` | `***REMOVED***` |
+| Primary user    | `VMAdmin`       | `$env:LAB_BUILDVM_ADMIN_PASSWORD` |
+| Built-in admin  | `Administrator` | `$env:LAB_BUILDVM_ADMIN_PASSWORD` |
 
 Connect via **Hyper-V Manager → right-click the VM → Connect**, or via Remote
 Desktop to the guest IP shown in the final summary.

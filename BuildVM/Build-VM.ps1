@@ -34,9 +34,20 @@ $Script:VMCpuCount       = 2
 $Script:VMMemoryBytes     = 4GB          # assigned RAM
 $Script:VMOSDiskGB        = 80           # dynamic - only consumes what is used
 $Script:AdministratorUser = "Administrator"
-$Script:AdministratorPass = "***REMOVED***"
+# Passwords come from the LAB_BUILDVM_ADMIN_PASSWORD environment variable (Process, then User,
+# then Machine scope), never from this file.
+$Script:BuildVmAdminPasswordEnvVar = 'LAB_BUILDVM_ADMIN_PASSWORD'
+$Script:BuildVmAdminPassword = $null
+foreach ($scope in 'Process', 'User', 'Machine') {
+    $v = [Environment]::GetEnvironmentVariable($Script:BuildVmAdminPasswordEnvVar, $scope)
+    if (-not [string]::IsNullOrEmpty($v)) { $Script:BuildVmAdminPassword = $v; break }
+}
+if ([string]::IsNullOrEmpty($Script:BuildVmAdminPassword)) {
+    throw "Missing required environment variable $Script:BuildVmAdminPasswordEnvVar (password for the VM's Administrator and VMAdmin accounts). Set it before running Build-VM.ps1."
+}
+$Script:AdministratorPass = $Script:BuildVmAdminPassword
 $Script:VMAdminUser       = "VMAdmin"
-$Script:VMAdminPass       = "***REMOVED***"
+$Script:VMAdminPass       = $Script:BuildVmAdminPassword
 
 $Script:WinServerISOName  = "WindowsServer2025.iso"
 # Direct Windows Server 2025 evaluation ISO (64-bit, English) - build 26100,
